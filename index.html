@@ -312,7 +312,9 @@
 </div>
 
 <script>
-let apiKey = 'AIzaSyC39W0AuAk5ZEcGq0VRZ1xnqEcVuEAnKOI';
+// Each visitor uses their own key, kept in their browser. Never put a key in this file: it is public.
+let apiKey = '';
+try { apiKey = localStorage.getItem('nyay_gemini_key') || ''; } catch (e) { /* storage blocked: ask for the key each visit */ }
 let currentTopic = null;
 let currentLang = 'en';
 let messages = [];
@@ -376,7 +378,7 @@ const topics = {
 };
 
 window.onload = () => {
-  document.getElementById('api-banner').classList.add('hidden');
+  document.getElementById('api-banner').classList.toggle('hidden', !!apiKey);
   updateLang();
 };
 
@@ -384,7 +386,7 @@ function saveApiKey() {
   const val = document.getElementById('api-key-input').value.trim();
   if (!val || val.length < 15) { alert('Please paste a valid Google Gemini API key.'); return; }
   apiKey = val;
-  localStorage.setItem('nyay_gemini_key', apiKey);
+  try { localStorage.setItem('nyay_gemini_key', apiKey); } catch (e) { /* storage blocked: key lasts for this visit */ }
   document.getElementById('api-banner').classList.add('hidden');
 }
 
